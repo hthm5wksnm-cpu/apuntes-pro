@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApuntesPro AI Studio — Plataforma Universitaria</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ApuntesPro" />
+  <meta name="theme-color" content="#7c1d18" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked & Highlight.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --bg-cream: #f7f5f0;
+      --surface-white: #ffffff;
+      --card-espresso: #1a1412;
+      --card-espresso-hover: #241c19;
+      --accent-gold: #eab308;
+      --accent-crimson: #7c1d18;
+      --text-main: #1c1917;
+      --text-muted: #78716c;
+      --border-warm: #e7e2d8;
+    }
+
+    html.dark {
+      --bg-cream: #12100e;
+      --surface-white: #1c1917;
+      --card-espresso: #0c0a09;
+      --card-espresso-hover: #211d1a;
+      --text-main: #f5f5f4;
+      --text-muted: #a8a29e;
+      --border-warm: #292524;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-cream { background-color: var(--bg-cream); }
+    .bg-surface { background-color: var(--surface-white); }
+    .bg-espresso { background-color: var(--card-espresso); }
+    .bg-espresso:hover { background-color: var(--card-espresso-hover); }
+    .border-warm { border-color: var(--border-warm); }
+    .text-main { color: var(--text-main); }
+    .text-muted-warm { color: var(--text-muted); }
+
+    .nav-tab {
+      position: relative;
+      padding: 0.65rem 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-main); }
+    .nav-tab.active {
+      color: #b45309;
+      font-weight: 700;
+    }
+    html.dark .nav-tab.active { color: #fbbf24; }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
+      background-color: #eab308;
+      border-radius: 999px;
+    }
+
+    /* Tipografía académica para apuntes generados */
+    .prose-notes h1 { font-size: 1.65rem; font-weight: 800; margin-top: 1.25rem; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+    .prose-notes h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.6rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-warm); }
+    .prose-notes h3 { font-size: 1.05rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: 0.4rem; }
+    .prose-notes p { margin-bottom: 0.85rem; line-height: 1.7; font-size: 0.96rem; }
+    .prose-notes ul, .prose-notes ol { margin-left: 1.4rem; margin-bottom: 1rem; line-height: 1.65; }
+    .prose-notes ul { list-style-type: disc; }
+    .prose-notes ol { list-style-type: decimal; }
+    .prose-notes li { margin-bottom: 0.35rem; }
+    .prose-notes blockquote {
+      border-left: 3.5px solid #eab308;
+      background: rgba(234, 179, 8, 0.08);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 0.75rem 0.75rem 0;
+      margin: 1rem 0;
+    }
+    .prose-notes table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.9rem; }
+    .prose-notes th, .prose-notes td { border: 1px solid var(--border-warm); padding: 0.6rem 0.8rem; text-align: left; }
+    .prose-notes th { background: rgba(120, 113, 108, 0.1); font-weight: 700; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA DE ACCESO POR CORREO + PIN (PARA COMPAÑEROS O AL CERRAR SESIÓN) -->
+  <!-- ===================================================================== -->
+  <div id="login-gate-screen" class="fixed inset-0 z-[80] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-surface border border-warm rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl my-auto animate-fade">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-[#1a1412] text-amber-400 flex items-center justify-center mx-auto mb-3 shadow-lg">
+          <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+        </div>
+        <p class="text-[11px] font-bold uppercase tracking-widest text-amber-600">Plataforma Universitaria</p>
+        <h2 class="text-2xl font-extrabold text-main tracking-tight mt-0.5">ApuntesPro AI Studio</h2>
+        <p class="text-sm text-muted-warm mt-1.5">Introduce el correo y el PIN que te ha asignado el administrador para abrir tu perfil.</p>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-muted-warm mb-1.5">Correo electrónico</label>
+          <input type="email" id="gate-email" required placeholder="tu.correo@ejemplo.com" class="w-full px-4 py-3 rounded-xl bg-cream border border-warm text-main text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-muted-warm mb-1.5">PIN de acceso</label>
+          <input type="password" id="gate-pin" required maxlength="8" inputmode="numeric" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-cream border border-warm text-main text-center tracking-[0.4em] font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <p id="gate-error" class="hidden text-xs font-semibold text-red-600 text-center bg-red-500/10 py-2 px-3 rounded-xl"></p>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#1a1412] hover:bg-black text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4 text-amber-400"></i>
+          Entrar a mi perfil
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR ESTILO MACOS WEB APP (COMO AGUSTINOS)                  -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-warm">
+    <!-- Franja superior granate sutil -->
+    <div class="h-1.5 w-full bg-[#7c1d18]"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between pt-3 pb-2 gap-3">
+        <!-- Logo y título -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('inicio')">
+          <div class="w-10 h-10 rounded-2xl bg-[#1a1412] text-amber-400 flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-[#7c1d18] dark:text-amber-400 leading-none">Plataforma Universitaria · Estudio</p>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-main leading-tight">ApuntesPro AI Studio</h1>
+          </div>
+        </div>
+
+        <!-- Controles derechos (Badge usuario, Buscar, Tema, Compartir, Salir) -->
+        <div class="flex items-center gap-2">
+          <button onclick="openSettingsModal()" class="px-3.5 py-1.5 rounded-full bg-cream border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5" title="Ajustes de mi perfil y API Key">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="header-user-badge">Chocarro</span>
+          </button>
+
+          <button onclick="openSearchModal()" class="w-9 h-9 rounded-full bg-cream border border-warm flex items-center justify-center text-main hover:border-amber-500 transition" title="Buscar en apuntes">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-cream border border-warm flex items-center justify-center text-main hover:border-amber-500 transition" title="Cambiar tema claro/oscuro">
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          </button>
+
+          <button id="btn-header-share" onclick="openShareModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cream border border-warm text-xs font-semibold text-main hover:border-amber-500 transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-600"></i>
+            Compartir app
+          </button>
+
+          <button onclick="logoutToGate()" class="px-3.5 py-1.5 rounded-full bg-cream border border-warm text-xs font-semibold text-main hover:bg-red-500/10 hover:text-red-600 hover:border-red-300 transition">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas de navegación horizontal (100% enfocadas al estudio) -->
+      <nav class="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar pt-1">
+        <button class="nav-tab active" data-view="inicio" onclick="switchView('inicio')">Inicio</button>
+        <button class="nav-tab" data-view="asignaturas" onclick="switchView('asignaturas')">Asignaturas</button>
+        <button class="nav-tab" data-view="generador" onclick="switchView('generador')">Crear Apuntes IA</button>
+        <button class="nav-tab" data-view="examenes" onclick="switchView('examenes')">Exámenes y Test</button>
+        <button class="nav-tab" data-view="planificar" onclick="switchView('planificar')">Planificar</button>
+        <span id="admin-nav-divider" class="h-4 w-px bg-stone-300 dark:bg-stone-700"></span>
+        <button id="nav-tab-admin" class="nav-tab flex items-center gap-1.5" data-view="admin" onclick="switchView('admin')">
+          <span>Panel de control</span>
+          <span id="admin-profiles-pill" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">1</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7">
+
+    <!-- =================================================================== -->
+    <!-- VISTA 1: INICIO (ESTRUCTURA EXACTA DE LA CAPTURA DE REFERENCIA)     -->
+    <!-- =================================================================== -->
+    <section id="view-inicio" class="space-y-8 animate-fade">
+      <!-- Cabecera central de bienvenida -->
+      <div class="text-center max-w-xl mx-auto pt-1">
+        <p class="text-xs font-bold tracking-wider uppercase text-muted-warm">Plataforma Universitaria · Estudio Inteligente</p>
+        <p id="inicio-degree-label" class="text-[11px] font-bold uppercase tracking-widest text-[#7c1d18] dark:text-amber-400 mt-1">Grado Universitario · Curso 2026/27</p>
+        <div class="w-12 h-12 rounded-2xl bg-surface border border-warm shadow-sm flex items-center justify-center mx-auto mt-3">
+          <i data-lucide="graduation-cap" class="w-6 h-6 text-[#7c1d18] dark:text-amber-400"></i>
+        </div>
+      </div>
+
+      <!-- Tarjeta desplegable de Avisos (como en la captura) -->
+      <div id="avisos-card" class="max-w-xl mx-auto bg-surface border border-warm rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-main">
+            <i data-lucide="bell" class="w-4 h-4 text-amber-600"></i>
+            <span>Avisos</span>
+            <span id="avisos-count" class="px-2 py-0.5 rounded-full bg-cream border border-warm text-[11px]">1</span>
+          </div>
+          <button onclick="document.getElementById('avisos-body').classList.toggle('hidden')" class="text-xs text-muted-warm hover:text-main">
+            <i data-lucide="chevron-up" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="avisos-body" class="flex items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm text-main">
+            <span class="text-base">📝</span>
+            <span id="aviso-principal-texto">Tienes 4 fotos listas para convertir en apuntes estructurados con IA.</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="switchView('generador')" class="px-3 py-1.5 rounded-lg bg-cream border border-warm text-xs font-bold text-main hover:border-amber-500 transition">Abrir</button>
+            <button onclick="document.getElementById('avisos-card').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-cream border border-warm flex items-center justify-center text-muted-warm hover:text-main">×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rejilla principal: 2 Tarjetas Oscuras Grandes + Columna Derecha -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Tarjeta Oscura 1: Crear Apuntes con IA -->
+        <div onclick="switchView('generador')" class="lg:col-span-4 bg-espresso text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between cursor-pointer shadow-lg transition group min-h-[220px]">
+          <div>
+            <div class="w-12 h-12 rounded-full bg-emerald-600/90 flex items-center justify-center mb-6 shadow-md">
+              <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+            </div>
+            <p class="text-xs font-semibold text-amber-400 mb-1">Tu acceso principal</p>
+            <h2 class="text-2xl font-extrabold tracking-tight text-white mb-2">Genera tus apuntes</h2>
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+              Sube fotos de pizarra, diapositivas o PDFs y conviértelos al instante en temas completos con ejemplos, tablas y resumen.
+            </p>
+          </div>
+          <div class="pt-5 flex items-center gap-1.5 text-xs font-bold text-amber-400 group-hover:translate-x-1 transition-transform">
+            <span>Abrir el estudio IA</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta Oscura 2: Exámenes y Simulacros -->
+        <div onclick="switchView('examenes')" class="lg:col-span-4 bg-espresso text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between cursor-pointer shadow-lg transition group min-h-[220px]">
+          <div>
+            <div class="w-12 h-12 rounded-full bg-amber-500 flex items-center justify-center mb-6 shadow-md">
+              <i data-lucide="target" class="w-6 h-6 text-stone-950"></i>
+            </div>
+            <p class="text-xs font-semibold text-amber-400 mb-1">Preparación de examen</p>
+            <h2 class="text-2xl font-extrabold tracking-tight text-white mb-2">Test y simulacros</h2>
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+              Pon a prueba lo aprendido con preguntas tipo test autocorregibles, desarrollo y tarjetas de repaso activo.
+            </p>
+          </div>
+          <div class="pt-5 flex items-center gap-1.5 text-xs font-bold text-amber-400 group-hover:translate-x-1 transition-transform">
+            <span>Abrir exámenes</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Próximo examen + Lo que toca -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- Tarjeta Próximo Examen -->
+          <div onclick="switchView('planificar')" class="bg-espresso text-white rounded-3xl p-5 border-t-4 border-amber-400 shadow-lg cursor-pointer hover:opacity-95 transition">
+            <p class="text-[11px] font-semibold text-stone-300">Próximo examen</p>
+            <div class="flex items-end justify-between gap-3 mt-1">
+              <div>
+                <h3 id="next-exam-title" class="text-xl font-extrabold tracking-tight leading-snug">Parcial Derecho / Economía</h3>
+                <p id="next-exam-meta" class="text-xs text-stone-400 mt-1">Aula Magna · Convocatoria ordinaria</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[10px] uppercase tracking-wider text-stone-400">Faltan</span>
+                <span id="next-exam-days" class="text-3xl font-black text-amber-400 leading-none">6</span>
+                <span class="block text-[10px] text-stone-300">días</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta Lo que toca -->
+          <div class="bg-surface border border-warm rounded-3xl p-5 shadow-sm flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-extrabold text-main">Lo que toca</h4>
+              <button onclick="switchView('asignaturas')" class="text-[11px] font-bold text-amber-600 hover:underline">Ver todo</button>
+            </div>
+            <div id="lo-que-toca-box" class="space-y-2 text-xs">
+              <p class="font-bold text-main flex items-center gap-1.5">
+                <span>🎯</span>
+                <span id="lo-que-toca-titulo">Repasar Tema 1 y generar esquema clave</span>
+              </p>
+              <p class="text-muted-warm leading-relaxed" id="lo-que-toca-detalle">
+                Sube las fotos de clase en <strong>Crear Apuntes IA</strong> y guarda el tema en tu asignatura correspondiente.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección Inferior: Accesos. Todo tu estudio, en un toque. -->
+      <div class="pt-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-main">
+            Accesos. <span class="text-muted-warm font-bold">Todo tu estudio, en un toque.</span>
+          </h2>
+          <button onclick="openNewSubjectModal()" class="px-3.5 py-2 rounded-xl bg-surface border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-600"></i>
+            Nueva asignatura
+          </button>
+        </div>
+
+        <div id="inicio-subjects-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 2: ASIGNATURAS Y BIBLIOTECA DE APUNTES                        -->
+    <!-- =================================================================== -->
+    <section id="view-asignaturas" class="hidden space-y-6 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-main">Mis Asignaturas y Apuntes</h2>
+          <p class="text-sm text-muted-warm">Organiza tus temas generados con IA por cada asignatura.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openNewSubjectModal()" class="px-4 py-2.5 rounded-xl bg-surface border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5">
+            <i data-lucide="folder-plus" class="w-4 h-4 text-amber-600"></i>
+            Añadir asignatura
+          </button>
+          <button onclick="openUploadOwnNoteModal()" class="px-4 py-2.5 rounded-xl bg-surface border border-warm text-xs font-bold text-main hover:border-emerald-500 transition flex items-center gap-1.5">
+            <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i>
+            Subir mis apuntes
+          </button>
+          <button onclick="switchView('generador')" class="px-4 py-2.5 rounded-xl bg-[#1a1412] text-white text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+            Nuevo apunte IA
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtro por asignatura -->
+      <div id="subjects-filter-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Lista de apuntes guardados -->
+      <div id="notes-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: GENERADOR DE APUNTES CON IA (SOPORTE MULTI-FOTO OPTIMIZADO) -->
+    <!-- =================================================================== -->
+    <section id="view-generador" class="hidden space-y-6 animate-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panel Izquierdo: Subida de fotos y configuración -->
+        <div class="lg:col-span-5 bg-surface border border-warm rounded-3xl p-6 space-y-5 shadow-sm h-fit">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Motor Gemini Vision + Texto</span>
+            <h2 class="text-xl font-extrabold text-main mt-0.5">Crear Apuntes desde Fotos o Texto</h2>
+            <p class="text-xs text-muted-warm mt-1">Sube 1 o varias fotos (pizarra, libro, esquema) y se optimizan automáticamente para generar tus apuntes rápido.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-main mb-1">Asignatura</label>
+              <select id="gen-subject-select" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-main mb-1">Nivel de detalle</label>
+              <select id="gen-depth-select" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="completo">Completo de matrícula (Extenso)</option>
+                <option value="esquema">Esquema visual + Puntos clave</option>
+                <option value="resumen">Resumen ejecutivo rápido</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">Título del tema (opcional)</label>
+            <input type="text" id="gen-topic-title" placeholder="Ej. Tema 3: La Empresa y su Entorno" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-medium text-main focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <!-- Zona de carga de múltiples fotos y PDFs -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-main">Fotos de pizarra, apuntes o archivos PDF</label>
+              <span id="gen-images-counter" class="text-[11px] font-bold text-amber-600">0 archivos</span>
+            </div>
+            <label for="gen-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-warm hover:border-amber-500 rounded-2xl p-5 bg-cream/60 cursor-pointer transition text-center">
+              <i data-lucide="file-plus-2" class="w-7 h-7 text-amber-600 mb-1.5"></i>
+              <span class="text-xs font-bold text-main">Pulsa para subir fotos o PDFs a la vez</span>
+              <span class="text-[11px] text-muted-warm mt-0.5">PDF, JPG, PNG, WEBP · Lectura directa con Gemini</span>
+              <input id="gen-file-input" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" onchange="handleFilesUpload(event)" />
+            </label>
+            <div id="gen-images-preview" class="grid grid-cols-4 gap-2 mt-3"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">Notas o instrucciones extra (opcional)</label>
+            <textarea id="gen-extra-notes" rows="3" placeholder="Pega aquí texto adicional o indica qué quiere el profesor que entre en el examen..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+
+          <button id="btn-generate-notes" onclick="generateStudyNotes()" class="w-full py-3.5 rounded-2xl bg-[#1a1412] hover:bg-black text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+            <span>Generar Apuntes Ahora</span>
+          </button>
+        </div>
+
+        <!-- Panel Derecho: Resultado generado y acciones -->
+        <div class="lg:col-span-7 bg-surface border border-warm rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col min-h-[520px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-warm">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-muted-warm">Documento generado</span>
+              <h3 id="output-note-title" class="text-lg font-extrabold text-main">Vista previa de apuntes</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="copyGeneratedNotes()" class="px-3 py-1.5 rounded-xl bg-cream border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Copiar
+              </button>
+              <button onclick="exportGeneratedNotesWord()" class="px-3 py-1.5 rounded-xl bg-cream border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i>
+                Word
+              </button>
+              <button onclick="saveCurrentGeneratedNote()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>
+                Guardar en Asignatura
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado vacío / cargando / contenido -->
+          <div id="output-empty-state" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-14 h-14 rounded-2xl bg-cream border border-warm flex items-center justify-center mb-3">
+              <i data-lucide="file-spreadsheet" class="w-7 h-7 text-amber-600"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-main">Listo para transformar tus fotos en apuntes</h4>
+            <p class="text-xs text-muted-warm max-w-md mt-1 leading-relaxed">
+              Sube tus fotos a la izquierda y pulsa <strong>Generar Apuntes Ahora</strong>. Si usas la app fuera de este chat (por ejemplo desde el Dock de tu Mac), recuerda pegar tu clave API gratuita de Gemini en <strong>Chocarro → Clave API</strong>.
+            </p>
+            <div id="output-error-banner" class="hidden mt-4 max-w-md w-full p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-left space-y-2">
+              <p class="text-xs font-extrabold text-red-600 flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                <span id="output-error-title">No se pudieron generar los apuntes</span>
+              </p>
+              <p id="output-error-detail" class="text-[11px] text-main leading-relaxed"></p>
+              <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#1a1412] text-white text-[11px] font-bold">
+                Configurar Clave API de Gemini ahora
+              </button>
+            </div>
+          </div>
+
+          <div id="output-loading-state" class="hidden flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p id="output-loading-title" class="text-sm font-extrabold text-main">Analizando imágenes y redactando apuntes...</p>
+            <p id="output-loading-sub" class="text-xs text-muted-warm mt-1 max-w-md">Estructurando definiciones, ejemplos y tablas clave.</p>
+            <div class="w-full max-w-xs bg-cream border border-warm rounded-full h-2.5 mt-4 overflow-hidden">
+              <div id="output-loading-bar" class="bg-amber-500 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <div id="output-rendered-notes" class="hidden prose-notes pt-4 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 4: EXÁMENES Y TEST INTERACTIVOS                               -->
+    <!-- =================================================================== -->
+    <section id="view-examenes" class="hidden space-y-6 animate-fade">
+      <div class="bg-surface border border-warm rounded-3xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-main">Simulacro de Examen con IA</h2>
+          <p class="text-xs text-muted-warm mt-0.5">Elige uno de tus apuntes guardados y genera un test autocorregible al instante.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="quiz-note-select" class="px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-bold text-main"></select>
+          <button onclick="generateQuizFromNote()" class="px-4 py-2.5 rounded-xl bg-[#1a1412] text-white text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5 text-amber-400"></i>
+            Generar Test (5 preguntas)
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 5: PLANIFICAR EXÁMENES                                        -->
+    <!-- =================================================================== -->
+    <section id="view-planificar" class="hidden space-y-6 animate-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-surface border border-warm rounded-3xl p-6 space-y-4 h-fit">
+          <h2 class="text-lg font-extrabold text-main">Añadir Fecha de Examen</h2>
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">Asignatura / Examen</label>
+            <input type="text" id="exam-input-title" placeholder="Ej. Final Estadística Aplicada" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">Fecha</label>
+            <input type="date" id="exam-input-date" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">Aula / Notas</label>
+            <input type="text" id="exam-input-room" placeholder="Ej. Aula 12 · Temas 1 al 5" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main" />
+          </div>
+          <button onclick="addExamDate()" class="w-full py-3 rounded-xl bg-[#1a1412] text-white text-xs font-bold hover:opacity-90 transition">
+            Guardar en calendario
+          </button>
+        </div>
+
+        <div class="lg:col-span-8 space-y-3" id="exams-list-container"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 6: PANEL DE CONTROL (SOLO CREADOR - CREAR Y ENVIAR PERFILES)  -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="hidden space-y-6 animate-fade">
+      <div class="bg-espresso text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Administración · Solo Gonzalo</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">Panel de Control de Perfiles</h2>
+          <p class="text-xs sm:text-sm text-stone-300 mt-1 max-w-2xl">
+            Crea perfiles personales con <strong>Correo + PIN</strong> para tus compañeros, envíales su invitación directa con un clic y supervisa sus asignaturas y apuntes creados.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openShareModal()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-2">
+            <i data-lucide="globe" class="w-4 h-4 text-amber-400"></i>
+            Enlace Web / Dock
+          </button>
+          <button onclick="openCreateStudentModal()" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-extrabold shadow-lg transition flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Crear Nuevo Perfil
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas de perfiles de compañeros -->
+      <div id="admin-profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREAR / EDITAR PERFIL DE COMPAÑERO (CORREO + PIN)              -->
+  <!-- ===================================================================== -->
+  <div id="modal-create-profile" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-main">Crear Perfil de Compañero</h3>
+        <button onclick="closeModal('modal-create-profile')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+      </div>
+      <p class="text-xs text-muted-warm">Asigna un correo y un PIN de 4 dígitos. Cuando abra la app con esos datos entrará directo en su propio perfil aislado.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Nombre del compañero</label>
+          <input type="text" id="new-prof-name" placeholder="Ej. Perico" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Correo de acceso</label>
+          <input type="email" id="new-prof-email" placeholder="perico@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">PIN de acceso</label>
+            <input type="text" id="new-prof-pin" maxlength="6" placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-mono font-bold text-main" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-main mb-1">Curso / Grado</label>
+            <input type="text" id="new-prof-degree" placeholder="2º ADE / Derecho" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-create-profile')" class="px-4 py-2.5 rounded-xl bg-cream text-xs font-bold text-main">Cancelar</button>
+        <button onclick="saveNewStudentProfile()" class="px-5 py-2.5 rounded-xl bg-[#1a1412] text-white text-xs font-bold">Crear y Copiar Invitación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: INSPECTOR DE PERFIL DE COMPAÑERO (VER SUS APUNTES DESDE ADMIN) -->
+  <!-- ===================================================================== -->
+  <div id="modal-inspect-student" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-warm">
+        <div>
+          <h3 id="inspect-student-title" class="text-lg font-extrabold text-main">Perfil de compañero</h3>
+          <p id="inspect-student-meta" class="text-xs text-muted-warm"></p>
+        </div>
+        <button onclick="closeModal('modal-inspect-student')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+      </div>
+      <div id="inspect-student-body" class="py-4 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: COMPARTIR APP / ENLACE WEB Y DOCK DE MAC                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-share" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-main">Compartir App y Añadir al Dock</h3>
+        <button onclick="closeModal('modal-share')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-cream border border-warm space-y-2">
+        <p class="text-xs font-extrabold text-main">1. Cómo tener tu enlace fijo (*.web.app) como Agustinos</p>
+        <p class="text-xs text-muted-warm leading-relaxed">
+          Descarga el archivo <strong>index.html</strong> de tu app y súbelo gratis a Firebase Hosting (tarda 1 minuto) para tener tu enlace permanente <code>https://tu-estudio.web.app</code> y añadirlo al Dock de Safari con <strong>Archivo → Añadir al Dock...</strong>.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="downloadHostingIndexHtml()" class="px-4 py-2 rounded-xl bg-[#1a1412] text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i>
+            Descargar index.html
+          </button>
+          <button onclick="copyDeployCommand()" class="px-3.5 py-2 rounded-xl bg-surface border border-warm text-xs font-bold text-main">
+            Copiar comando Firebase
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-cream border border-warm space-y-2">
+        <p class="text-xs font-extrabold text-main">2. Enviar invitación directa por WhatsApp</p>
+        <p class="text-xs text-muted-warm">Copia la plantilla con el enlace y las instrucciones de acceso por Correo + PIN para tus compañeros.</p>
+        <button onclick="copyGeneralInvite()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          Copiar mensaje de invitación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: NUEVA ASIGNATURA                                               -->
+  <!-- ===================================================================== -->
+  <div id="modal-new-subject" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-main">Nueva Asignatura</h3>
+        <button onclick="closeModal('modal-new-subject')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Nombre de la asignatura</label>
+          <input type="text" id="new-subj-name" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewSubject();}" placeholder="Ej. Economía Política" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Color identificador</label>
+          <select id="new-subj-color" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main">
+            <option value="#7c1d18">Granate Académico</option>
+            <option value="#059669">Verde Esmeralda</option>
+            <option value="#d97706">Ámbar Dorado</option>
+            <option value="#2563eb">Azul Universitario</option>
+            <option value="#7c3aed">Violeta</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-new-subject')" class="px-4 py-2.5 rounded-xl bg-cream text-xs font-bold text-main">Cancelar</button>
+        <button onclick="createNewSubject()" class="px-5 py-2.5 rounded-xl bg-[#1a1412] text-white text-xs font-bold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: AJUSTES DE PERFIL Y CLAVE API GEMINI                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-main">Ajustes de Mi Perfil</h3>
+        <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Nombre visible en barra superior</label>
+          <input type="text" id="set-display-name" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Grado / Curso</label>
+          <input type="text" id="set-degree-name" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Clave API de Google Gemini (para usar fuera del chat/Dock)</label>
+          <input type="password" id="set-gemini-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-mono text-main" />
+          <p class="text-[11px] text-muted-warm mt-1">Gratuita en Google AI Studio. Dentro de este visor funciona sin poner nada.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Configuración Nube Firebase (para sincronización en tiempo real como Agustinos)</label>
+          <textarea id="set-firebase-config" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3.5 py-2 rounded-xl bg-cream border border-warm text-[11px] font-mono text-main"></textarea>
+          <p class="text-[11px] text-muted-warm mt-1">Pega aquí el objeto <code>firebaseConfig</code> de tu proyecto Firebase para que tus asignaturas, apuntes y perfiles se guarden en la nube al instante.</p>
+        </div>
+        <div class="pt-2 border-t border-warm space-y-2">
+          <label class="block text-xs font-bold text-main">Copia de seguridad (Asignaturas, Apuntes, Exámenes y Perfiles)</label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportFullBackup()" class="px-3.5 py-2 rounded-xl bg-cream border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-600"></i>
+              Exportar copia (.json)
+            </button>
+            <label for="import-backup-input" class="px-3.5 py-2 rounded-xl bg-cream border border-warm text-xs font-bold text-main hover:border-emerald-500 transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i>
+              Restaurar copia
+              <input id="import-backup-input" type="file" accept=".json,application/json" class="hidden" onchange="importFullBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl bg-cream text-xs font-bold text-main">Cancelar</button>
+        <button onclick="saveProfileSettings()" class="px-5 py-2.5 rounded-xl bg-[#1a1412] text-white text-xs font-bold">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: BUSCADOR RÁPIDO                                                -->
+  <!-- ===================================================================== -->
+  <div id="modal-search" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center gap-2 border-b border-warm pb-3">
+        <i data-lucide="search" class="w-4 h-4 text-amber-600"></i>
+        <input type="text" id="global-search-input" oninput="runGlobalSearch(this.value)" placeholder="Buscar por título o contenido en tus apuntes..." class="flex-1 bg-transparent text-sm text-main focus:outline-none" />
+        <button onclick="closeModal('modal-search')" class="text-xs font-bold text-muted-warm hover:text-main">ESC</button>
+      </div>
+      <div id="global-search-results" class="max-h-72 overflow-y-auto space-y-2 text-xs">
+        <p class="text-muted-warm py-4 text-center">Escribe para buscar en todas tus asignaturas...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LECTOR COMPLETO DE UN APUNTE GUARDADO                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-read-note" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-warm gap-3">
+        <div>
+          <span id="read-note-subject" class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Asignatura</span>
+          <h3 id="read-note-title" class="text-xl font-extrabold text-main">Título del apunte</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="read-note-open-tab" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-[#1a1412] text-white text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i>
+            Abrir PDF completo
+          </a>
+          <a id="read-note-download-pdf" href="#" download class="hidden px-3 py-1.5 rounded-xl bg-cream border border-warm text-xs font-bold text-main hover:border-amber-500 transition flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-red-600"></i>
+            Descargar PDF
+          </a>
+          <button onclick="closeModal('modal-read-note')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+        </div>
+      </div>
+      <div id="read-note-body" class="prose-notes py-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SUBIR MIS PROPIOS APUNTES (SIN MODIFICAR POR LA IA)            -->
+  <!-- ===================================================================== -->
+  <div id="modal-upload-own-note" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-warm rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Archivo original · Intacto</span>
+          <h3 class="text-lg font-extrabold text-main">Subir Mis Propios Apuntes</h3>
+        </div>
+        <button onclick="closeModal('modal-upload-own-note')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-muted-warm hover:text-main">×</button>
+      </div>
+      <p class="text-xs text-muted-warm">Guarda tus apuntes en PDF, texto o pegados directamente en tu asignatura <strong>tal cual están</strong>, sin que la IA los toque ni modifique.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Asignatura</label>
+          <select id="own-note-subject" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-main mb-1">Título del tema / archivo</label>
+          <input type="text" id="own-note-title" placeholder="Ej. Tema 2 - Apuntes de clase" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs font-semibold text-main" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-main mb-1">Adjuntar archivo PDF o TXT (opcional)</label>
+        <label for="own-note-file" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-cream border border-dashed border-warm hover:border-emerald-500 cursor-pointer transition">
+          <span id="own-note-file-label" class="text-xs font-semibold text-main">Seleccionar PDF o archivo de texto...</span>
+          <span class="px-2.5 py-1 rounded-lg bg-surface border border-warm text-[11px] font-bold text-emerald-600">Elegir archivo</span>
+          <input id="own-note-file" type="file" accept="application/pdf,.pdf,.txt,.md" class="hidden" onchange="handleOwnNoteFileSelect(event)" />
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-main mb-1">O pega / escribe aquí tus apuntes directamente</label>
+        <textarea id="own-note-text" rows="6" placeholder="Pega aquí tus apuntes exactos o añade anotaciones al PDF..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warm text-xs text-main focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-upload-own-note')" class="px-4 py-2.5 rounded-xl bg-cream text-xs font-bold text-main">Cancelar</button>
+        <button onclick="saveOwnUnmodifiedNote()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+          Guardar sin modificar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-[90] bg-[#1a1412] text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border border-amber-500/30">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+    <span id="toast-msg">Acción completada</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN + FIREBASE FIRESTORE                             -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Configuración global segura
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'apuntespro-studio';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudSyncReady = false;
+
+    // Estado central de la aplicación
+    const SESSION_STORAGE_KEY = 'apuntespro_active_session_v1';
+    const state = {
+      sessionRole: 'guest', // 'guest' | 'creator' | 'student'
+      activeStudentId: null,
+      publicAppUrl: 'https://hthm5wksnm-cpu.github.io/apuntes-pro/',
+      creatorEmail: 'gonzalochocarro@gmail.com',
+      creatorPin: '0000',
+      creatorName: 'Chocarro',
+      creatorDegree: 'Grado Universitario · Curso 2026/27',
+      geminiApiKey: localStorage.getItem('apuntespro_gemini_key') || '',
+      firebaseConfigRaw: localStorage.getItem('apuntespro_firebase_config') || '',
+      currentView: 'inicio',
+      selectedSubjectFilter: 'all',
+      uploadedFiles: [],
+      lastGeneratedMarkdown: '',
+      lastGeneratedTitle: '',
+      pendingOwnNoteFile: null,
+      subjects: [
+        { id: 'sub-1', name: 'Derecho Civil', color: '#7c1d18', owner: 'creator' },
+        { id: 'sub-2', name: 'Economía Política', color: '#059669', owner: 'creator' },
+        { id: 'sub-3', name: 'Estadística Aplicada', color: '#d97706', owner: 'creator' },
+        { id: 'sub-4', name: 'Historia Económica', color: '#2563eb', owner: 'creator' },
+        { id: 'sub-5', name: 'Contabilidad Financiera', color: '#7c3aed', owner: 'creator' }
+      ],
+      notes: [],
+      exams: [
+        { id: 'ex-1', title: 'Parcial Derecho / Economía', date: new Date(Date.now() + 6 * 86400000).toISOString().split('T')[0], room: 'Aula Magna · Convocatoria ordinaria', owner: 'creator' }
+      ],
+      studentProfiles: []
+    };
+
+    function getPublicShareUrl() {
+      const current = window.location.href.split('?')[0];
+      if (
+        current.includes('ais-dev-') ||
+        current.includes('run.app') ||
+        current.includes('aistudio.google.com') ||
+        current.startsWith('blob:') ||
+        current.startsWith('about:')
+      ) {
+        return state.publicAppUrl;
+      }
+      return current;
+    }
+
+    function encodeInvitePayload(profile) {
+      try {
+        const payload = JSON.stringify({
+          id: profile.id,
+          name: profile.name,
+          email: profile.email,
+          pin: profile.pin,
+          degree: profile.degree || 'Grado Universitario'
+        });
+        return btoa(unescape(encodeURIComponent(payload)));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function applyUrlInviteIfPresent() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('invite');
+        if (!token) return;
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(token))));
+        if (decoded && decoded.email && decoded.pin) {
+          // Forzar cierre de cualquier sesión previa para que entre en SU perfil
+          state.sessionRole = 'guest';
+          state.activeStudentId = null;
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+
+          const exists = state.studentProfiles.find(p => p.email.toLowerCase() === decoded.email.toLowerCase());
+          if (!exists) {
+            state.studentProfiles.push({
+              id: decoded.id || ('stu-' + Date.now()),
+              name: decoded.name || 'Estudiante',
+              email: decoded.email,
+              pin: decoded.pin,
+              degree: decoded.degree || 'Grado Universitario'
+            });
+          } else {
+            exists.pin = decoded.pin;
+            exists.name = decoded.name || exists.name;
+            exists.degree = decoded.degree || exists.degree;
+          }
+          persistLocalState();
+          // Mostrar pantalla de acceso con su correo ya rellenado
+          const gateEmail = document.getElementById('gate-email');
+          const gateScreen = document.getElementById('login-gate-screen');
+          if (gateEmail) gateEmail.value = decoded.email;
+          if (gateScreen) gateScreen.classList.remove('hidden');
+        }
+      } catch (e) {
+        console.warn('Invitación URL no válida:', e);
+      }
+    }
+
+    function restoreSavedSession() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('invite')) {
+          document.getElementById('login-gate-screen').classList.remove('hidden');
+          return;
+        }
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) {
+          state.sessionRole = 'guest';
+          document.getElementById('login-gate-screen').classList.remove('hidden');
+          return;
+        }
+        const saved = JSON.parse(raw);
+        if (saved.role === 'creator') {
+          state.sessionRole = 'creator';
+          state.activeStudentId = null;
+          document.getElementById('login-gate-screen').classList.add('hidden');
+        } else if (saved.role === 'student' && saved.studentId) {
+          const exists = state.studentProfiles.find(p => p.id === saved.studentId);
+          if (exists) {
+            state.sessionRole = 'student';
+            state.activeStudentId = exists.id;
+            document.getElementById('login-gate-screen').classList.add('hidden');
+          } else {
+            state.sessionRole = 'guest';
+            document.getElementById('login-gate-screen').classList.remove('hidden');
+          }
+        } else {
+          state.sessionRole = 'guest';
+          document.getElementById('login-gate-screen').classList.remove('hidden');
+        }
+      } catch (e) {
+        state.sessionRole = 'guest';
+        document.getElementById('login-gate-screen').classList.remove('hidden');
+      }
+    }
+
+    function copyStudentInvite(profId) {
+      const p = state.studentProfiles.find(x => x.id === profId);
+      if (!p) return;
+      const baseUrl = getPublicShareUrl();
+      const token = encodeInvitePayload(p);
+      const magicLink = token ? `${baseUrl}?invite=${encodeURIComponent(token)}` : baseUrl;
+      const text = `🎓 Acceso a ApuntesPro AI Studio\nEnlace directo: ${magicLink}\nCorreo: ${p.email}\nPIN: ${p.pin}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Invitación de ' + p.name + ' copiada (abre directo en cualquier dispositivo)');
+    }
+
+    function copyGeneralInvite() {
+      const shareUrl = getPublicShareUrl();
+      const ta = document.createElement('textarea');
+      ta.value = `📚 Entra en ApuntesPro AI Studio:\n${shareUrl}\nPídeme tu Correo + PIN para acceder a tu perfil.`;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Mensaje copiado con enlace público');
+    }
+
+    // =========================================================================
+    // PERSISTENCIA LOCAL + INDEXEDDB + CLOUD FIRESTORE (EN TIEMPO REAL)
+    // =========================================================================
+    const LOCAL_STATE_KEY = 'apuntespro_full_state_v2';
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.creatorName) state.creatorName = parsed.creatorName;
+        if (parsed.creatorDegree) state.creatorDegree = parsed.creatorDegree;
+        if (parsed.publicAppUrl) state.publicAppUrl = parsed.publicAppUrl;
+        if (Array.isArray(parsed.subjects) && parsed.subjects.length) state.subjects = parsed.subjects;
+        if (Array.isArray(parsed.notes)) state.notes = parsed.notes;
+        if (Array.isArray(parsed.exams)) state.exams = parsed.exams;
+        if (Array.isArray(parsed.studentProfiles)) state.studentProfiles = parsed.studentProfiles;
+      } catch (e) {
+        console.warn('Error cargando estado local:', e);
+      }
+    }
+
+    function persistLocalState() {
+      try {
+        const lightweightNotes = state.notes.map(n => {
+          if (n.pdfDataUrl && n.pdfDataUrl.length > 250000) {
+            return { ...n, pdfDataUrl: '', pdfStoredInIdb: true };
+          }
+          return n;
+        });
+        const snapshot = {
+          creatorName: state.creatorName,
+          creatorDegree: state.creatorDegree,
+          publicAppUrl: state.publicAppUrl,
+          subjects: state.subjects,
+          notes: lightweightNotes,
+          exams: state.exams,
+          studentProfiles: state.studentProfiles
+        };
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(snapshot));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    // IndexedDB para almacenar PDFs originales pesados sin límite de 5MB
+    function openPdfDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('ApuntesProPdfDB', 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains('pdfs')) {
+            idb.createObjectStore('pdfs');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfToIdb(noteId, dataUrl) {
+      try {
+        const idb = await openPdfDb();
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction('pdfs', 'readwrite');
+          tx.objectStore('pdfs').put(dataUrl, noteId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('Error guardando PDF en IndexedDB:', e);
+      }
+    }
+
+    async function getPdfFromIdb(noteId) {
+      try {
+        const idb = await openPdfDb();
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction('pdfs', 'readonly');
+          const req = tx.objectStore('pdfs').get(noteId);
+          req.onsuccess = () => resolve(req.result || '');
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        let cfg = null;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          cfg = JSON.parse(__firebase_config);
+        } else if (state.firebaseConfigRaw) {
+          cfg = JSON.parse(state.firebaseConfigRaw);
+        }
+        if (!cfg || !cfg.apiKey) return;
+
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        cloudSyncReady = true;
+
+        const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'apuntespro_state', 'main');
+        onSnapshot(sharedDocRef, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (Array.isArray(data.subjects) && data.subjects.length) state.subjects = data.subjects;
+          if (Array.isArray(data.notes)) state.notes = data.notes;
+          if (Array.isArray(data.exams)) state.exams = data.exams;
+          if (Array.isArray(data.studentProfiles)) state.studentProfiles = data.studentProfiles;
+          if (data.creatorName) state.creatorName = data.creatorName;
+          if (data.creatorDegree) state.creatorDegree = data.creatorDegree;
+          persistLocalState();
+          renderAll();
+        });
+      } catch (err) {
+        console.warn('Sincronización cloud no disponible, usando almacenamiento local:', err);
+      }
+    }
+
+    async function syncStateToCloud() {
+      persistLocalState();
+      if (!cloudSyncReady || !db) return;
+      try {
+        const cleanNotes = state.notes.map(n => {
+          if (n.pdfDataUrl && n.pdfDataUrl.length > 700000) {
+            return { ...n, pdfDataUrl: '', pdfStoredInIdb: true };
+          }
+          return n;
+        });
+        const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'apuntespro_state', 'main');
+        await setDoc(sharedDocRef, {
+          creatorName: state.creatorName,
+          creatorDegree: state.creatorDegree,
+          subjects: state.subjects,
+          notes: cleanNotes,
+          exams: state.exams,
+          studentProfiles: state.studentProfiles,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn('Error sincronizando con Firestore:', e);
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN, SESIÓN Y RENDERIZADO GENERAL
+    // =========================================================================
+    function getCurrentOwnerId() {
+      return state.sessionRole === 'student' && state.activeStudentId ? state.activeStudentId : 'creator';
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const label = document.getElementById('toast-msg');
+      if (!box || !label) return;
+      label.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.view === viewName);
+      });
+      renderAll();
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('apuntespro_dark', isDark ? '1' : '0');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('gate-email').value.trim().toLowerCase();
+      const pin = document.getElementById('gate-pin').value.trim();
+      const errEl = document.getElementById('gate-error');
+
+      if (email === state.creatorEmail.toLowerCase() && pin === state.creatorPin) {
+        state.sessionRole = 'creator';
+        state.activeStudentId = null;
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ role: 'creator' }));
+        errEl.classList.add('hidden');
+        document.getElementById('login-gate-screen').classList.add('hidden');
+        renderAll();
+        showToast('Bienvenido de nuevo, ' + state.creatorName);
+        return;
+      }
+
+      const found = state.studentProfiles.find(p => p.email.toLowerCase() === email && p.pin === pin);
+      if (found) {
+        state.sessionRole = 'student';
+        state.activeStudentId = found.id;
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ role: 'student', studentId: found.id }));
+        errEl.classList.add('hidden');
+        document.getElementById('login-gate-screen').classList.add('hidden');
+        renderAll();
+        showToast('Hola, ' + found.name);
+        return;
+      }
+
+      errEl.textContent = 'Correo o PIN incorrectos. Verifica los datos con el administrador.';
+      errEl.classList.remove('hidden');
+    }
+
+    function logoutToGate() {
+      state.sessionRole = 'guest';
+      state.activeStudentId = null;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      document.getElementById('gate-email').value = '';
+      document.getElementById('gate-pin').value = '';
+      document.getElementById('gate-error').classList.add('hidden');
+      document.getElementById('login-gate-screen').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // GESTIÓN DE ASIGNATURAS Y APUNTES ORIGINALES (SIN MODIFICAR POR LA IA)
+    // =========================================================================
+    function openNewSubjectModal() {
+      document.getElementById('new-subj-name').value = '';
+      document.getElementById('modal-new-subject').classList.remove('hidden');
+      setTimeout(() => document.getElementById('new-subj-name').focus(), 50);
+    }
+
+    function createNewSubject() {
+      const nameInput = document.getElementById('new-subj-name');
+      const colorInput = document.getElementById('new-subj-color');
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast('Escribe el nombre de la asignatura');
+        return;
+      }
+      const newSubj = {
+        id: 'sub-' + Date.now(),
+        name,
+        color: colorInput.value || '#7c1d18',
+        owner: getCurrentOwnerId()
+      };
+      state.subjects.push(newSubj);
+      syncStateToCloud();
+      closeModal('modal-new-subject');
+      renderAll();
+      showToast('Asignatura "' + name + '" guardada');
+    }
+
+    function deleteSubject(subjId, event) {
+      if (event) event.stopPropagation();
+      state.subjects = state.subjects.filter(s => s.id !== subjId);
+      if (state.selectedSubjectFilter === subjId) state.selectedSubjectFilter = 'all';
+      syncStateToCloud();
+      renderAll();
+      showToast('Asignatura eliminada');
+    }
+
+    function openUploadOwnNoteModal() {
+      const owner = getCurrentOwnerId();
+      const mySubjs = state.subjects.filter(s => (s.owner || 'creator') === owner);
+      const sel = document.getElementById('own-note-subject');
+      sel.innerHTML = mySubjs.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('own-note-title').value = '';
+      document.getElementById('own-note-text').value = '';
+      document.getElementById('own-note-file').value = '';
+      document.getElementById('own-note-file-label').textContent = 'Seleccionar PDF o archivo de texto...';
+      state.pendingOwnNoteFile = null;
+      document.getElementById('modal-upload-own-note').classList.remove('hidden');
+    }
+
+    function handleOwnNoteFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('own-note-file-label').textContent = file.name;
+      if (!document.getElementById('own-note-title').value.trim()) {
+        document.getElementById('own-note-title').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.pendingOwnNoteFile = {
+          name: file.name,
+          mimeType: file.type || (file.name.endsWith('.pdf') ? 'application/pdf' : 'text/plain'),
+          dataUrl: reader.result
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveOwnUnmodifiedNote() {
+      const subjectId = document.getElementById('own-note-subject').value;
+      const title = document.getElementById('own-note-title').value.trim() || 'Apuntes originales';
+      const rawText = document.getElementById('own-note-text').value.trim();
+      const fileObj = state.pendingOwnNoteFile;
+
+      if (!rawText && !fileObj) {
+        showToast('Sube un PDF o escribe el contenido de tus apuntes');
+        return;
+      }
+
+      const noteId = 'note-' + Date.now();
+      const isPdf = fileObj && (fileObj.mimeType === 'application/pdf' || fileObj.name.toLowerCase().endsWith('.pdf'));
+
+      if (isPdf && fileObj.dataUrl) {
+        await savePdfToIdb(noteId, fileObj.dataUrl);
+      }
+
+      const newNote = {
+        id: noteId,
+        subjectId,
+        title,
+        markdown: rawText || `Documento original adjunto: **${fileObj.name}**`,
+        isOriginal: true,
+        isPdf: Boolean(isPdf),
+        pdfFileName: isPdf ? fileObj.name : '',
+        pdfDataUrl: isPdf ? fileObj.dataUrl : '',
+        createdAt: new Date().toLocaleDateString('es-ES'),
+        owner: getCurrentOwnerId()
+      };
+
+      state.notes.unshift(newNote);
+      await syncStateToCloud();
+      closeModal('modal-upload-own-note');
+      renderAll();
+      showToast('Apuntes originales guardados sin modificar');
+    }
+
+    async function openSavedNote(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (!note) return;
+      const subj = state.subjects.find(s => s.id === note.subjectId);
+      document.getElementById('read-note-subject').textContent = (subj ? subj.name : 'General') + (note.isOriginal ? ' · Original' : ' · Apuntes IA');
+      document.getElementById('read-note-title').textContent = note.title;
+
+      const bodyEl = document.getElementById('read-note-body');
+      const openTabBtn = document.getElementById('read-note-open-tab');
+      const downloadBtn = document.getElementById('read-note-download-pdf');
+
+      openTabBtn.classList.add('hidden');
+      downloadBtn.classList.add('hidden');
+
+      if (note.isPdf) {
+        let dataUrl = note.pdfDataUrl;
+        if (!dataUrl) {
+          dataUrl = await getPdfFromIdb(note.id);
+        }
+        if (dataUrl) {
+          const byteString = atob(dataUrl.split(',')[1]);
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+          const blob = new Blob([ab], { type: 'application/pdf' });
+          const blobUrl = URL.createObjectURL(blob);
+
+          openTabBtn.href = blobUrl;
+          openTabBtn.classList.remove('hidden');
+          downloadBtn.href = blobUrl;
+          downloadBtn.download = note.pdfFileName || (note.title + '.pdf');
+          downloadBtn.classList.remove('hidden');
+
+          bodyEl.innerHTML = `
+            <div class="space-y-3">
+              ${note.markdown ? `<div class="p-3.5 rounded-2xl bg-cream border border-warm text-xs">${marked.parse(note.markdown)}</div>` : ''}
+              <iframe src="${blobUrl}" class="w-full h-[65vh] rounded-2xl border border-warm bg-white"></iframe>
+            </div>
+          `;
+        } else {
+          bodyEl.innerHTML = `<p class="text-sm text-muted-warm">Este PDF se subió desde otro dispositivo. Ábrelo desde el dispositivo original o vuelve a adjuntarlo.</p>`;
+        }
+      } else {
+        bodyEl.innerHTML = marked.parse(note.markdown || '');
+      }
+
+      document.getElementById('modal-read-note').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // GENERADOR DE APUNTES IA (FOTOS + PDFs EN LOTES RÁPIDOS)
+    // =========================================================================
+    async function handleFilesUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (isPdf) {
+          const dataUrl = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.readAsDataURL(file);
+          });
+          state.uploadedFiles.push({
+            name: file.name,
+            mimeType: 'application/pdf',
+            base64: dataUrl.split(',')[1],
+            previewUrl: '',
+            isPdf: true
+          });
+        } else if (file.type.startsWith('image/')) {
+          const compressed = await compressImage(file, files.length > 8 ? 1100 : 1450);
+          state.uploadedFiles.push({
+            name: file.name,
+            mimeType: 'image/jpeg',
+            base64: compressed.split(',')[1],
+            previewUrl: compressed,
+            isPdf: false
+          });
+        }
+      }
+      renderUploadedPreviews();
+    }
+
+    function compressImage(file, maxSide = 1280) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeUploadedFile(idx) {
+      state.uploadedFiles.splice(idx, 1);
+      renderUploadedPreviews();
+    }
+
+    function renderUploadedPreviews() {
+      const container = document.getElementById('gen-images-preview');
+      const counter = document.getElementById('gen-images-counter');
+      counter.textContent = `${state.uploadedFiles.length} archivo${state.uploadedFiles.length === 1 ? '' : 's'}`;
+      container.innerHTML = state.uploadedFiles.map((f, idx) => `
+        <div class="relative group rounded-xl overflow-hidden border border-warm bg-cream aspect-square flex flex-col items-center justify-center p-1 text-center">
+          ${f.isPdf
+            ? `<span class="text-lg">📄</span><span class="text-[9px] font-bold text-main line-clamp-2 px-1">${f.name}</span>`
+            : `<img src="${f.previewUrl}" class="w-full h-full object-cover" />`
+          }
+          <button type="button" onclick="removeUploadedFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-xs flex items-center justify-center">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function callGeminiBatch(parts, apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { temperature: 0.35, maxOutputTokens: 8192 }
+        })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `Error HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    async function generateStudyNotes() {
+      const apiKey = state.geminiApiKey || (typeof __gemini_api_key !== 'undefined' ? __gemini_api_key : '');
+      const extraText = document.getElementById('gen-extra-notes').value.trim();
+      const topicTitle = document.getElementById('gen-topic-title').value.trim();
+      const depth = document.getElementById('gen-depth-select').value;
+      const subjSelect = document.getElementById('gen-subject-select');
+      const subjName = subjSelect.options[subjSelect.selectedIndex]?.text || 'General';
+
+      const emptyEl = document.getElementById('output-empty-state');
+      const loadingEl = document.getElementById('output-loading-state');
+      const renderedEl = document.getElementById('output-rendered-notes');
+      const errBanner = document.getElementById('output-error-banner');
+
+      if (!state.uploadedFiles.length && !extraText) {
+        showToast('Sube al menos una foto, PDF o texto para generar apuntes');
+        return;
+      }
+
+      if (!apiKey) {
+        emptyEl.classList.remove('hidden');
+        loadingEl.classList.add('hidden');
+        renderedEl.classList.add('hidden');
+        errBanner.classList.remove('hidden');
+        document.getElementById('output-error-title').textContent = 'Falta tu Clave API de Google Gemini';
+        document.getElementById('output-error-detail').textContent = 'Como estás ejecutando la app en tu propio enlace web/Dock, pega tu clave gratuita de Google AI Studio (empieza por AIzaSy...) pulsando el botón de abajo.';
+        return;
+      }
+
+      errBanner.classList.add('hidden');
+      emptyEl.classList.add('hidden');
+      renderedEl.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+
+      const bar = document.getElementById('output-loading-bar');
+      const loadTitle = document.getElementById('output-loading-title');
+      const loadSub = document.getElementById('output-loading-sub');
+
+      try {
+        let finalMarkdown = '';
+        const batchSize = 4;
+        const files = state.uploadedFiles;
+
+        if (files.length <= batchSize) {
+          loadTitle.textContent = 'Analizando material y redactando apuntes...';
+          bar.style.width = '55%';
+          const prompt = `Eres un profesor universitario experto en ${subjName}. Redacta unos apuntes impecables en español en formato Markdown (nivel: ${depth}) sobre "${topicTitle || 'el material adjunto'}". Incluye títulos claros, definiciones destacadas, tablas comparativas si aplica, ejemplos prácticos y un resumen final para repaso. ${extraText ? 'Indicaciones adicionales: ' + extraText : ''}`;
+          const parts = [{ text: prompt }, ...files.map(f => ({ inlineData: { mimeType: f.mimeType, data: f.base64 } }))];
+          finalMarkdown = await callGeminiBatch(parts, apiKey);
+        } else {
+          const totalBatches = Math.ceil(files.length / batchSize);
+          const partials = [];
+          for (let i = 0; i < totalBatches; i++) {
+            const slice = files.slice(i * batchSize, (i + 1) * batchSize);
+            loadTitle.textContent = `Analizando bloque ${i + 1} de ${totalBatches}...`;
+            loadSub.textContent = `Procesando archivos ${i * batchSize + 1} a ${Math.min((i + 1) * batchSize, files.length)} de ${files.length}`;
+            bar.style.width = `${Math.round(((i + 0.5) / (totalBatches + 1)) * 100)}%`;
+
+            const batchPrompt = `Extrae y estructura rigurosamente todo el contenido académico de estas páginas/imágenes de ${subjName} (bloque ${i + 1}/${totalBatches}) sin omitir definiciones, fórmulas, fechas ni ejemplos.`;
+            const parts = [{ text: batchPrompt }, ...slice.map(f => ({ inlineData: { mimeType: f.mimeType, data: f.base64 } }))];
+            const partText = await callGeminiBatch(parts, apiKey);
+            partials.push(partText);
+          }
+          loadTitle.textContent = 'Unificando todos los bloques en unos apuntes únicos...';
+          bar.style.width = '90%';
+          const mergePrompt = `Unifica y organiza en un único documento académico de ${subjName} (nivel: ${depth}, título: "${topicTitle || 'Tema completo'}") los siguientes bloques extraídos, eliminando repeticiones y añadiendo introducción, estructura clara y resumen final:\n\n${partials.join('\n\n---\n\n')}`;
+          finalMarkdown = await callGeminiBatch([{ text: mergePrompt }], apiKey);
+        }
+
+        bar.style.width = '100%';
+        state.lastGeneratedMarkdown = finalMarkdown;
+        state.lastGeneratedTitle = topicTitle || `Apuntes de ${subjName} (${new Date().toLocaleDateString('es-ES')})`;
+
+        document.getElementById('output-note-title').textContent = state.lastGeneratedTitle;
+        renderedEl.innerHTML = marked.parse(finalMarkdown);
+        loadingEl.classList.add('hidden');
+        renderedEl.classList.remove('hidden');
+        showToast('¡Apuntes generados con éxito!');
+      } catch (err) {
+        loadingEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        errBanner.classList.remove('hidden');
+        document.getElementById('output-error-title').textContent = 'Error al generar apuntes';
+        document.getElementById('output-error-detail').textContent = err.message;
+      }
+    }
+
+    function copyGeneratedNotes() {
+      if (!state.lastGeneratedMarkdown) return;
+      const ta = document.createElement('textarea');
+      ta.value = state.lastGeneratedMarkdown;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Apuntes copiados al portapapeles');
+    }
+
+    function exportGeneratedNotesWord() {
+      if (!state.lastGeneratedMarkdown) return;
+      const htmlContent = `<html><head><meta charset="utf-8"></head><body>${marked.parse(state.lastGeneratedMarkdown)}</body></html>`;
+      const blob = new Blob([htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (state.lastGeneratedTitle || 'apuntes') + '.doc';
+      a.click();
+    }
+
+    function saveCurrentGeneratedNote() {
+      if (!state.lastGeneratedMarkdown) {
+        showToast('Primero genera unos apuntes');
+        return;
+      }
+      const subjectId = document.getElementById('gen-subject-select').value;
+      state.notes.unshift({
+        id: 'note-' + Date.now(),
+        subjectId,
+        title: state.lastGeneratedTitle,
+        markdown: state.lastGeneratedMarkdown,
+        isOriginal: false,
+        createdAt: new Date().toLocaleDateString('es-ES'),
+        owner: getCurrentOwnerId()
+      });
+      syncStateToCloud();
+      renderAll();
+      showToast('Apuntes guardados en la asignatura');
+    }
+
+    // =========================================================================
+    // EXÁMENES, PLANIFICACIÓN, PANEL ADMIN, AJUSTES Y COPIAS DE SEGURIDAD
+    // =========================================================================
+    async function generateQuizFromNote() {
+      const apiKey = state.geminiApiKey || (typeof __gemini_api_key !== 'undefined' ? __gemini_api_key : '');
+      const noteId = document.getElementById('quiz-note-select').value;
+      const note = state.notes.find(n => n.id === noteId);
+      const container = document.getElementById('quiz-container');
+      if (!note) {
+        showToast('Guarda primero algún apunte para crear un test');
+        return;
+      }
+      if (!apiKey) {
+        showToast('Configura tu Clave API de Gemini en Ajustes primero');
+        openSettingsModal();
+        return;
+      }
+      container.innerHTML = `<div class="bg-surface border border-warm rounded-3xl p-8 text-center text-xs font-bold text-muted-warm">Generando preguntas tipo test desde "${note.title}"...</div>`;
+      try {
+        const prompt = `Genera exactamente 5 preguntas tipo test en JSON puro (sin bloques markdown) sobre estos apuntes. Formato: [{"q":"pregunta","options":["A","B","C","D"],"answer":0,"explanation":"por qué"}]. Apuntes:\n${note.markdown.slice(0, 12000)}`;
+        const raw = await callGeminiBatch([{ text: prompt }], apiKey);
+        const cleanJson = raw.replace(/```json|```/g, '').trim();
+        const questions = JSON.parse(cleanJson);
+        container.innerHTML = questions.map((item, qIdx) => `
+          <div class="bg-surface border border-warm rounded-3xl p-5 space-y-3">
+            <p class="text-sm font-extrabold text-main">${qIdx + 1}. ${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.options.map((opt, oIdx) => `
+                <button onclick="checkQuizOption(this, ${oIdx === item.answer}, '${item.explanation.replace(/'/g, "\\'")}')" class="text-left px-4 py-2.5 rounded-xl bg-cream border border-warm text-xs font-medium text-main hover:border-amber-500 transition">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <p class="quiz-feedback hidden text-xs font-semibold pt-1"></p>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = `<div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-4 text-xs text-red-600 font-bold">Error generando el test: ${e.message}</div>`;
+      }
+    }
+
+    function checkQuizOption(btn, isCorrect, explanation) {
+      const card = btn.closest('div.bg-surface');
+      const fb = card.querySelector('.quiz-feedback');
+      btn.classList.add(isCorrect ? 'bg-emerald-600' : 'bg-red-600', 'text-white');
+      fb.textContent = (isCorrect ? '✅ ¡Correcto! ' : '❌ Incorrecto. ') + explanation;
+      fb.classList.remove('hidden');
+    }
+
+    function addExamDate() {
+      const title = document.getElementById('exam-input-title').value.trim();
+      const date = document.getElementById('exam-input-date').value;
+      const room = document.getElementById('exam-input-room').value.trim();
+      if (!title || !date) {
+        showToast('Indica el nombre del examen y la fecha');
+        return;
+      }
+      state.exams.push({ id: 'ex-' + Date.now(), title, date, room: room || 'Convocatoria oficial', owner: getCurrentOwnerId() });
+      syncStateToCloud();
+      renderAll();
+      showToast('Fecha de examen guardada');
+    }
+
+    function openCreateStudentModal() {
+      document.getElementById('new-prof-name').value = '';
+      document.getElementById('new-prof-email').value = '';
+      document.getElementById('new-prof-pin').value = '';
+      document.getElementById('new-prof-degree').value = '';
+      document.getElementById('modal-create-profile').classList.remove('hidden');
+    }
+
+    function saveNewStudentProfile() {
+      const name = document.getElementById('new-prof-name').value.trim();
+      const email = document.getElementById('new-prof-email').value.trim();
+      const pin = document.getElementById('new-prof-pin').value.trim();
+      const degree = document.getElementById('new-prof-degree').value.trim() || 'Grado Universitario';
+      if (!name || !email || !pin) {
+        showToast('Completa nombre, correo y PIN');
+        return;
+      }
+      const newProf = { id: 'stu-' + Date.now(), name, email, pin, degree };
+      state.studentProfiles.push(newProf);
+      syncStateToCloud();
+      closeModal('modal-create-profile');
+      renderAll();
+      copyStudentInvite(newProf.id);
+    }
+
+    function openShareModal() {
+      document.getElementById('modal-share').classList.remove('hidden');
+    }
+
+    function downloadHostingIndexHtml() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      showToast('Descargando index.html actualizado...');
+    }
+
+    function copyDeployCommand() {
+      const ta = document.createElement('textarea');
+      ta.value = 'firebase deploy --only hosting';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Comando copiado');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('set-display-name').value = state.creatorName;
+      document.getElementById('set-degree-name').value = state.creatorDegree;
+      document.getElementById('set-gemini-key').value = state.geminiApiKey;
+      document.getElementById('set-firebase-config').value = state.firebaseConfigRaw;
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function saveProfileSettings() {
+      state.creatorName = document.getElementById('set-display-name').value.trim() || 'Chocarro';
+      state.creatorDegree = document.getElementById('set-degree-name').value.trim() || state.creatorDegree;
+      state.geminiApiKey = document.getElementById('set-gemini-key').value.trim();
+      state.firebaseConfigRaw = document.getElementById('set-firebase-config').value.trim();
+
+      localStorage.setItem('apuntespro_gemini_key', state.geminiApiKey);
+      localStorage.setItem('apuntespro_firebase_config', state.firebaseConfigRaw);
+
+      syncStateToCloud();
+      if (state.firebaseConfigRaw && !cloudSyncReady) {
+        initCloudSync();
+      }
+      closeModal('modal-settings');
+      renderAll();
+      showToast('Ajustes guardados correctamente');
+    }
+
+    function exportFullBackup() {
+      const dataStr = JSON.stringify({
+        creatorName: state.creatorName,
+        creatorDegree: state.creatorDegree,
+        subjects: state.subjects,
+        notes: state.notes,
+        exams: state.exams,
+        studentProfiles: state.studentProfiles
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `copia-apuntespro-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      showToast('Copia de seguridad descargada');
+    }
+
+    function importFullBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.subjects)) state.subjects = parsed.subjects;
+          if (Array.isArray(parsed.notes)) state.notes = parsed.notes;
+          if (Array.isArray(parsed.exams)) state.exams = parsed.exams;
+          if (Array.isArray(parsed.studentProfiles)) state.studentProfiles = parsed.studentProfiles;
+          if (parsed.creatorName) state.creatorName = parsed.creatorName;
+          if (parsed.creatorDegree) state.creatorDegree = parsed.creatorDegree;
+          syncStateToCloud();
+          renderAll();
+          showToast('Copia restaurada con éxito');
+        } catch (err) {
+          showToast('El archivo de copia no es válido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openSearchModal() {
+      document.getElementById('modal-search').classList.remove('hidden');
+      setTimeout(() => document.getElementById('global-search-input').focus(), 50);
+    }
+
+    function runGlobalSearch(q) {
+      const term = q.trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      if (!term) {
+        box.innerHTML = '<p class="text-muted-warm py-4 text-center">Escribe para buscar en todas tus asignaturas...</p>';
+        return;
+      }
+      const owner = getCurrentOwnerId();
+      const matches = state.notes.filter(n => (n.owner || 'creator') === owner && (n.title.toLowerCase().includes(term) || (n.markdown || '').toLowerCase().includes(term)));
+      if (!matches.length) {
+        box.innerHTML = '<p class="text-muted-warm py-4 text-center">No se encontraron apuntes con ese término.</p>';
+        return;
+      }
+      box.innerHTML = matches.map(n => `
+        <div onclick="closeModal('modal-search'); openSavedNote('${n.id}')" class="p-3 rounded-xl bg-cream border border-warm hover:border-amber-500 cursor-pointer">
+          <p class="font-bold text-main">${n.title}</p>
+          <p class="text-[11px] text-muted-warm mt-0.5">${n.createdAt}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ
+    // =========================================================================
+    function renderAll() {
+      const owner = getCurrentOwnerId();
+      const isCreator = state.sessionRole === 'creator';
+      const activeStudent = !isCreator ? state.studentProfiles.find(p => p.id === state.activeStudentId) : null;
+
+      document.getElementById('header-user-badge').textContent = isCreator ? state.creatorName : (activeStudent?.name || 'Estudiante');
+      document.getElementById('inicio-degree-label').textContent = isCreator ? state.creatorDegree : (activeStudent?.degree || 'Grado Universitario');
+      document.getElementById('nav-tab-admin').classList.toggle('hidden', !isCreator);
+      document.getElementById('admin-nav-divider').classList.toggle('hidden', !isCreator);
+      document.getElementById('admin-profiles-pill').textContent = String(state.studentProfiles.length + 1);
+
+      const mySubjects = state.subjects.filter(s => (s.owner || 'creator') === owner);
+      const myNotes = state.notes.filter(n => (n.owner || 'creator') === owner);
+      const myExams = state.exams.filter(e => (e.owner || 'creator') === owner).sort((a, b) => a.date.localeCompare(b.date));
+
+      // Inicio: Grid de asignaturas
+      const inicioGrid = document.getElementById('inicio-subjects-grid');
+      inicioGrid.innerHTML = mySubjects.map(s => {
+        const count = myNotes.filter(n => n.subjectId === s.id).length;
+        return `
+          <div onclick="state.selectedSubjectFilter='${s.id}'; switchView('asignaturas')" class="relative group bg-surface border border-warm rounded-2xl p-4 shadow-sm hover:border-amber-500 cursor-pointer transition">
+            <button onclick="deleteSubject('${s.id}', event)" class="hidden group-hover:flex absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-cream border border-warm text-xs text-muted-warm hover:text-red-600 items-center justify-center" title="Eliminar asignatura">×</button>
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs mb-3" style="background:${s.color}">
+              ${s.name.slice(0, 2).toUpperCase()}
+            </div>
+            <h3 class="text-sm font-extrabold text-main line-clamp-1">${s.name}</h3>
+            <p class="text-[11px] text-muted-warm mt-0.5">${count} ${count === 1 ? 'tema' : 'temas'}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Próximo examen en Inicio
+      if (myExams.length) {
+        const nextEx = myExams[0];
+        const diffDays = Math.max(0, Math.ceil((new Date(nextEx.date) - new Date()) / 86400000));
+        document.getElementById('next-exam-title').textContent = nextEx.title;
+        document.getElementById('next-exam-meta').textContent = nextEx.room;
+        document.getElementById('next-exam-days').textContent = String(diffDays);
+      }
+
+      // Selectores de asignaturas
+      const genSel = document.getElementById('gen-subject-select');
+      if (genSel) {
+        genSel.innerHTML = mySubjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      }
+
+      // Vista Asignaturas: Filtros y tarjetas de apuntes
+      const pillsEl = document.getElementById('subjects-filter-pills');
+      pillsEl.innerHTML = `
+        <button onclick="state.selectedSubjectFilter='all'; renderAll()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${state.selectedSubjectFilter === 'all' ? 'bg-[#1a1412] text-white border-[#1a1412]' : 'bg-surface border-warm text-main'}">Todas (${myNotes.length})</button>
+        ${mySubjects.map(s => `
+          <button onclick="state.selectedSubjectFilter='${s.id}'; renderAll()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${state.selectedSubjectFilter === s.id ? 'bg-[#1a1412] text-white border-[#1a1412]' : 'bg-surface border-warm text-main'}">${s.name}</button>
+        `).join('')}
+      `;
+
+      const filteredNotes = state.selectedSubjectFilter === 'all'
+        ? myNotes
+        : myNotes.filter(n => n.subjectId === state.selectedSubjectFilter);
+
+      const notesGrid = document.getElementById('notes-library-grid');
+      notesGrid.innerHTML = filteredNotes.length
+        ? filteredNotes.map(n => {
+            const subj = mySubjects.find(s => s.id === n.subjectId);
+            return `
+              <div onclick="openSavedNote('${n.id}')" class="bg-surface border border-warm rounded-3xl p-5 shadow-sm hover:border-amber-500 cursor-pointer transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:${subj ? subj.color : '#7c1d18'}">${subj ? subj.name : 'General'}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${n.isOriginal ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${n.isOriginal ? (n.isPdf ? 'PDF Original' : 'Original') : 'IA Studio'}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-main line-clamp-2">${n.title}</h3>
+                  <p class="text-xs text-muted-warm mt-1.5 line-clamp-3">${(n.markdown || '').replace(/[#*`]/g, '')}</p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-warm flex items-center justify-between text-[11px] font-bold">
+                  <span class="text-muted-warm">${n.createdAt}</span>
+                  <span class="text-amber-600">Abrir apunte →</span>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="col-span-full bg-surface border border-warm rounded-3xl p-10 text-center space-y-2">
+            <p class="text-sm font-extrabold text-main">Aún no hay apuntes en esta vista</p>
+            <p class="text-xs text-muted-warm">Usa <strong>Crear Apuntes IA</strong> o pulsa <strong>Subir mis apuntes</strong> para guardar tus PDFs originales.</p>
+          </div>`;
+
+      // Selector de test
+      const quizSel = document.getElementById('quiz-note-select');
+      if (quizSel) {
+        quizSel.innerHTML = myNotes.map(n => `<option value="${n.id}">${n.title}</option>`).join('');
+      }
+
+      // Lista de exámenes
+      const examsList = document.getElementById('exams-list-container');
+      examsList.innerHTML = myExams.map(ex => `
+        <div class="bg-surface border border-warm rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-main">${ex.title}</h4>
+            <p class="text-xs text-muted-warm">${ex.date} · ${ex.room}</p>
+          </div>
+          <button onclick="state.exams = state.exams.filter(x => x.id !== '${ex.id}'); syncStateToCloud(); renderAll();" class="text-xs text-muted-warm hover:text-red-600 font-bold">Eliminar</button>
+        </div>
+      `).join('');
+
+      // Panel Admin: Perfiles
+      const adminGrid = document.getElementById('admin-profiles-grid');
+      if (adminGrid) {
+        adminGrid.innerHTML = state.studentProfiles.map(p => `
+          <div class="bg-surface border border-warm rounded-3xl p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">${p.degree}</span>
+              <span class="text-xs font-mono font-bold text-muted-warm">PIN: ${p.pin}</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-main">${p.name}</h3>
+              <p class="text-xs text-muted-warm">${p.email}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <button onclick="copyStudentInvite('${p.id}')" class="flex-1 py-2 rounded-xl bg-[#1a1412] text-white text-xs font-bold">Copiar invitación</button>
+              <button onclick="state.studentProfiles = state.studentProfiles.filter(x => x.id !== '${p.id}'); syncStateToCloud(); renderAll();" class="px-3 py-2 rounded-xl bg-cream border border-warm text-xs font-bold text-red-600">Borrar</button>
+            </div>
+          </div>
+        `).join('') || `<div class="col-span-full bg-surface border border-warm rounded-3xl p-8 text-center text-xs text-muted-warm">Aún no has creado perfiles para tus compañeros. Pulsa <strong>Crear Nuevo Perfil</strong> arriba a la derecha.</div>`;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Exponer funciones al ámbito global para handlers HTML
+    Object.assign(window, {
+      switchView,
+      toggleDarkMode,
+      handleLoginSubmit,
+      logoutToGate,
+      openNewSubjectModal,
+      createNewSubject,
+      deleteSubject,
+      openUploadOwnNoteModal,
+      handleOwnNoteFileSelect,
+      saveOwnUnmodifiedNote,
+      openSavedNote,
+      handleFilesUpload,
+      removeUploadedFile,
+      generateStudyNotes,
+      copyGeneratedNotes,
+      exportGeneratedNotesWord,
+      saveCurrentGeneratedNote,
+      generateQuizFromNote,
+      checkQuizOption,
+      addExamDate,
+      openCreateStudentModal,
+      saveNewStudentProfile,
+      copyStudentInvite,
+      openShareModal,
+      downloadHostingIndexHtml,
+      copyDeployCommand,
+      copyGeneralInvite,
+      openSettingsModal,
+      saveProfileSettings,
+      exportFullBackup,
+      importFullBackup,
+      openSearchModal,
+      runGlobalSearch,
+      closeModal
+    });
+
+    // Inicialización al cargar
+    if (localStorage.getItem('apuntespro_dark') === '1') {
+      document.documentElement.classList.add('dark');
+    }
+    loadLocalState();
+    applyUrlInviteIfPresent();
+    restoreSavedSession();
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
